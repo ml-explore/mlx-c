@@ -1,6 +1,7 @@
 #ifndef MLX_IO_PRIVATE_H
 #define MLX_IO_PRIVATE_H
 
+#include <format>
 #include <iostream>
 #include <streambuf>
 
