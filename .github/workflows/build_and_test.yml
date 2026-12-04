@@ -1,0 +1,55 @@
+name: Build and Test
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      # For testing CI without starting a pull request:
+      - test/*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build_and_test:
+    name: ${{ matrix.os }} (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ['Linux', 'Windows', 'macOS']
+        arch: ['x86_64', 'aarch64']
+        exclude:
+          - os: 'macOS'
+            arch: 'x86_64'
+    runs-on: |-
+      ${{ case(matrix.os == 'Windows',
+               case(matrix.arch == 'aarch64', 'windows-11-arm', 'windows-2022'),
+               matrix.os == 'Linux',
+               case(matrix.arch == 'aarch64', 'ubuntu-24.04-arm', 'ubuntu-24.04'),
+               fromJson('["self-hosted","macos"]'))
+      }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+        id: setup
+      - name: Build
+        env:
+          CCACHE_BASEDIR: ${{ github.workspace }}/build
+        run: |
+          cmake . -B build ${{ steps.setup.outputs.cmake-args }}
+          cmake --build build --parallel
+      - name: Test
+        if: matrix.os == 'macOS'
+        shell: bash
+        run: |
+          while IFS= read -r -d '' exe; do
+            if [ -x "$exe" ]; then
+              "$exe"
+            fi
+          done < <(find build/examples -type f -print0)
