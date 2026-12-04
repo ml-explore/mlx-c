@@ -119,7 +119,7 @@ int main(void) {
   mlx_map_string_to_string metadata = mlx_map_string_to_string_new();
 
   printf("load data from disk:\n");
-  mlx_load_safetensors(&data, &metadata, "arrays.safetensors", stream);
+  mlx_load_safetensors(&data, &metadata, "examples/arrays.safetensors", stream);
   mlx_map_string_to_array_iterator it =
       mlx_map_string_to_array_iterator_new(data);
   const char* key;
