@@ -1,0 +1,85 @@
+name: 'Setup environment'
+description: 'Install dependencies and generate cmake args'
+
+outputs:
+  cmake-args:
+    description: 'The args for generating CMake project'
+    value: ${{ steps.cmake-args.outputs.cmakeArgs }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install Linux dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+            gdb g++ ninja-build unzip \
+            libblas-dev liblapack-dev liblapacke-dev
+
+    - name: Install macOS dependencies
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        brew install ninja cmake
+        xcodebuild -showComponent MetalToolchain
+        sysctl -a | grep machdep.cpu
+        if ${{ runner.environment == 'self-hosted' }} ; then
+          echo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer >> $GITHUB_ENV
+          echo SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk >> $GITHUB_ENV
+        fi
+
+    - name: Setup Windows environment
+      if: runner.os == 'Windows'
+      shell: cmd
+      run: |
+        :: Find out path to Visual Studio.
+        pushd "C:\Program Files (x86)\Microsoft Visual Studio\Installer\"
+        for /f "delims=" %%x in ('.\vswhere.exe -latest -property InstallationPath') do set VSPATH=%%x
+        popd
+        :: Import Visual stubs vars.
+        call "%VSPATH%\VC\Auxiliary\Build\vcvarsall.bat" ${{ runner.arch }}
+        :: Avoid using default TMP which uses short path and causes mismatch of CCACHE_BASEDIR.
+        set TMP=%RUNNER_TEMP%
+        set TEMP=%RUNNER_TEMP%
+        set UV_CACHE_DIR=%RUNNER_TEMP%
+        :: The cuda headers are downloaded.
+        set CCACHE_COMPILERCHECK=content
+        set CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime
+        :: Export to all steps.
+        >>%GITHUB_ENV% set
+
+    # - name: Use ccache
+    #   uses: hendrikmuhs/ccache-action@v1.2.23
+    #   with:
+    #     key: ${{ runner.os }}-${{ runner.arch }}
+    #     max-size: 60MB
+
+    - name: Generate CMake args
+      id: cmake-args
+      shell: bash
+      run: |
+        cmakeArgs=(
+          "-G Ninja"
+          "-DCMAKE_BUILD_TYPE=Release"
+          "-DMLX_BUILD_CUDA=OFF"
+        )
+        if ${{ runner.os == 'macOS' }} ; then
+          cmakeArgs+=("-DMLX_BUILD_METAL=ON")
+        fi
+        if ${{ runner.os == 'Windows' }} ; then
+          cmakeArgs+=(
+            "-DCMAKE_C_COMPILER=cl"
+            "-DCMAKE_CXX_COMPILER=cl"
+            "-DCMAKE_RC_COMPILER=rc"
+          )
+        else
+          cmakeArgs+=(
+            "-DCMAKE_COMPILE_WARNING_AS_ERROR=ON"
+          )
+        fi
+        # Pass to following steps.
+        IFS=" "
+        echo ${cmakeArgs[*]}
+        echo "cmakeArgs=${cmakeArgs[*]}" >> $GITHUB_OUTPUT
