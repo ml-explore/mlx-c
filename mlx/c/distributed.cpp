@@ -6,6 +6,7 @@
 #include "mlx/c/distributed.h"
 #include "mlx/c/error.h"
 #include "mlx/c/private/mlx.h"
+#include "mlx/distributed/distributed.h"
 #include "mlx/distributed/ops.h"
 
 extern "C" int mlx_distributed_all_gather(
