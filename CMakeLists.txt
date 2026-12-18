@@ -86,6 +86,59 @@ if(MLX_C_BUILD_EXAMPLES)
   add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/examples)
 endif()
 
+# ----------------------------- Regeneration -----------------------------
+# Regenerate the C bindings in place: refresh the API snapshot from the
+# fetched MLX headers, emit to staging, and install the generated
+# .h/.cpp set over mlx/c. Manual by design — the target is NOT part of
+# "all", so ordinary builds never touch generated sources:
+#
+#   cmake --build build --target regen_c
+#   git diff mlx/c        # review; the tree is tracked, so revert is trivial
+#
+# The generator only ever writes the files it owns (the ones carrying
+# the auto-generated banner); hand-written sources are untouched, and
+# the report.json artifacts stay in mlxbind/out/c.
+if(MLX_C_USE_SYSTEM_MLX)
+  set(MLXC_MLX_INCLUDE ${MLX_INCLUDE_DIRS})
+else()
+  set(MLXC_MLX_INCLUDE ${mlx_SOURCE_DIR})
+endif()
+
+# The generator runs on the system Python — it carries no environment
+# of its own. extract needs cxxheaderparser; checked here so the
+# failure names the fix instead of dying mid-target.
+find_program(MLXC_PYTHON3 python3)
+if(NOT MLXC_PYTHON3)
+  message(FATAL_ERROR "regen_c needs python3 on PATH")
+endif()
+execute_process(
+  COMMAND ${MLXC_PYTHON3} -c "import cxxheaderparser"
+  RESULT_VARIABLE _mlxc_import_ok
+  OUTPUT_QUIET
+  ERROR_QUIET)
+if(NOT _mlxc_import_ok EQUAL 0)
+  message(
+    FATAL_ERROR
+      "regen_c needs cxxheaderparser in the Python it finds "
+      "(python3 -m pip install -e mlxbind)")
+endif()
+find_program(
+  MLXC_CLANG_FORMAT clang-format
+  HINTS /Library/Developer/CommandLineTools/usr/bin)
+if(NOT MLXC_CLANG_FORMAT)
+  message(FATAL_ERROR "regen_c needs clang-format to format generated C files")
+endif()
+
+add_custom_target(
+  regen_c
+  COMMAND ${MLXC_PYTHON3} -m mlxbind extract --mlx-include
+          ${MLXC_MLX_INCLUDE}
+  COMMAND ${MLXC_PYTHON3} -m mlxbind emit c --install
+          ${CMAKE_CURRENT_LIST_DIR}/mlx/c
+  WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
+  COMMENT "Regenerating mlx/c from MLX headers (review with: git diff mlx/c)"
+  VERBATIM)
+
 # ----------------------------- Installation -----------------------------
 include(GNUInstallDirs)
 
