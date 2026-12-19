@@ -68,13 +68,12 @@ extern "C" int mlx_map_string_to_array_get(
     mlx_error(e.what());
     return 1;
   }
-  return 0;
 }
 
 extern "C" mlx_map_string_to_array_iterator
 mlx_map_string_to_array_iterator_new(mlx_map_string_to_array map) {
-  auto& cpp_map = mlx_map_string_to_array_get_(map);
   try {
+    auto& cpp_map = mlx_map_string_to_array_get_(map);
     return mlx_map_string_to_array_iterator{
         new std::unordered_map<std::string, mlx::core::array>::iterator(
             cpp_map.begin()),
@@ -177,13 +176,12 @@ extern "C" int mlx_map_string_to_string_get(
     mlx_error(e.what());
     return 1;
   }
-  return 0;
 }
 
 extern "C" mlx_map_string_to_string_iterator
 mlx_map_string_to_string_iterator_new(mlx_map_string_to_string map) {
-  auto& cpp_map = mlx_map_string_to_string_get_(map);
   try {
+    auto& cpp_map = mlx_map_string_to_string_get_(map);
     return mlx_map_string_to_string_iterator{
         new std::unordered_map<std::string, std::string>::iterator(
             cpp_map.begin()),

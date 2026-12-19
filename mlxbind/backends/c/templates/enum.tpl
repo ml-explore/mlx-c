@@ -1,0 +1,1 @@
+typedef enum ${cname}_ { $values } $cname;

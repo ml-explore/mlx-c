@@ -39,18 +39,18 @@ extern "C" int mlx_closure_free(mlx_closure cls) {
 extern "C" mlx_closure mlx_closure_new_func(
     int (*fun)(mlx_vector_array*, const mlx_vector_array)) {
   try {
-    auto cpp_closure = [fun](const std::vector<mlx::core::array>& cpp_input) {
-      auto input = mlx_vector_array_new_();
-      mlx_vector_array_set_(input, cpp_input);
-      auto res = mlx_vector_array_new_();
-      auto status = fun(&res, input);
-      mlx_vector_array_free(input);
+    auto cpp_closure = [fun](const std::vector<mlx::core::array>& cpp_input_0) {
+      auto input_0 = mlx_vector_array_new_();
+      mlx_vector_array_set_(input_0, cpp_input_0);
+      auto res_0 = mlx_vector_array_new_();
+      auto status = fun(&res_0, input_0);
+      mlx_vector_array_free(input_0);
       if (status) {
-        mlx_vector_array_free(res);
+        mlx_vector_array_free(res_0);
         throw std::runtime_error("mlx_closure returned a non-zero value");
       }
-      auto cpp_res = mlx_vector_array_get_(res);
-      mlx_vector_array_free(res);
+      auto cpp_res = mlx_vector_array_get_(res_0);
+      mlx_vector_array_free(res_0);
       return cpp_res;
     };
     return mlx_closure_new_(cpp_closure);
@@ -72,18 +72,18 @@ extern "C" mlx_closure mlx_closure_new_func_payload(
       cpp_payload = std::shared_ptr<void>(payload, [](void*) {});
     }
     auto cpp_closure =
-        [fun, cpp_payload](const std::vector<mlx::core::array>& cpp_input) {
-          auto input = mlx_vector_array_new_();
-          mlx_vector_array_set_(input, cpp_input);
-          auto res = mlx_vector_array_new_();
-          auto status = fun(&res, input, cpp_payload.get());
-          mlx_vector_array_free(input);
+        [fun, cpp_payload](const std::vector<mlx::core::array>& cpp_input_0) {
+          auto input_0 = mlx_vector_array_new_();
+          mlx_vector_array_set_(input_0, cpp_input_0);
+          auto res_0 = mlx_vector_array_new_();
+          auto status = fun(&res_0, input_0, cpp_payload.get());
+          mlx_vector_array_free(input_0);
           if (status) {
-            mlx_vector_array_free(res);
+            mlx_vector_array_free(res_0);
             throw std::runtime_error("mlx_closure returned a non-zero value");
           }
-          auto cpp_res = mlx_vector_array_get_(res);
-          mlx_vector_array_free(res);
+          auto cpp_res = mlx_vector_array_get_(res_0);
+          mlx_vector_array_free(res_0);
           return cpp_res;
         };
     return mlx_closure_new_(cpp_closure);
@@ -94,12 +94,12 @@ extern "C" mlx_closure mlx_closure_new_func_payload(
 }
 
 extern "C" int mlx_closure_apply(
-    mlx_vector_array* res,
+    mlx_vector_array* res_0,
     mlx_closure cls,
-    const mlx_vector_array input) {
+    const mlx_vector_array input_0) {
   try {
     mlx_vector_array_set_(
-        *res, mlx_closure_get_(cls)(mlx_vector_array_get_(input)));
+        *res_0, mlx_closure_get_(cls)(mlx_vector_array_get_(input_0)));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -117,11 +117,11 @@ extern "C" mlx_closure mlx_closure_new_unary(
       auto input = mlx_array_new_(cpp_input[0]);
       auto res = mlx_array_new_();
       auto status = fun(&res, input);
+      mlx_array_free(input);
       if (status) {
-        mlx_array_free_(res);
+        mlx_array_free(res);
         throw std::runtime_error("mlx_closure returned a non-zero value");
       }
-      mlx_array_free(input);
       std::vector<mlx::core::array> cpp_res = {mlx_array_get_(res)};
       mlx_array_free(res);
       return cpp_res;
@@ -179,17 +179,17 @@ extern "C" mlx_closure_kwargs mlx_closure_kwargs_new_func(
           mlx_vector_array_set_(input_0, cpp_input_0);
           auto input_1 = mlx_map_string_to_array_new_();
           mlx_map_string_to_array_set_(input_1, cpp_input_1);
-          auto res = mlx_vector_array_new_();
-          auto status = fun(&res, input_0, input_1);
+          auto res_0 = mlx_vector_array_new_();
+          auto status = fun(&res_0, input_0, input_1);
           mlx_vector_array_free(input_0);
           mlx_map_string_to_array_free(input_1);
           if (status) {
-            mlx_vector_array_free(res);
+            mlx_vector_array_free(res_0);
             throw std::runtime_error(
                 "mlx_closure_kwargs returned a non-zero value");
           }
-          auto cpp_res = mlx_vector_array_get_(res);
-          mlx_vector_array_free(res);
+          auto cpp_res = mlx_vector_array_get_(res_0);
+          mlx_vector_array_free(res_0);
           return cpp_res;
         };
     return mlx_closure_kwargs_new_(cpp_closure);
@@ -223,17 +223,17 @@ extern "C" mlx_closure_kwargs mlx_closure_kwargs_new_func_payload(
           mlx_vector_array_set_(input_0, cpp_input_0);
           auto input_1 = mlx_map_string_to_array_new_();
           mlx_map_string_to_array_set_(input_1, cpp_input_1);
-          auto res = mlx_vector_array_new_();
-          auto status = fun(&res, input_0, input_1, cpp_payload.get());
+          auto res_0 = mlx_vector_array_new_();
+          auto status = fun(&res_0, input_0, input_1, cpp_payload.get());
           mlx_vector_array_free(input_0);
           mlx_map_string_to_array_free(input_1);
           if (status) {
-            mlx_vector_array_free(res);
+            mlx_vector_array_free(res_0);
             throw std::runtime_error(
                 "mlx_closure_kwargs returned a non-zero value");
           }
-          auto cpp_res = mlx_vector_array_get_(res);
-          mlx_vector_array_free(res);
+          auto cpp_res = mlx_vector_array_get_(res_0);
+          mlx_vector_array_free(res_0);
           return cpp_res;
         };
     return mlx_closure_kwargs_new_(cpp_closure);
@@ -244,13 +244,13 @@ extern "C" mlx_closure_kwargs mlx_closure_kwargs_new_func_payload(
 }
 
 extern "C" int mlx_closure_kwargs_apply(
-    mlx_vector_array* res,
+    mlx_vector_array* res_0,
     mlx_closure_kwargs cls,
     const mlx_vector_array input_0,
     const mlx_map_string_to_array input_1) {
   try {
     mlx_vector_array_set_(
-        *res,
+        *res_0,
         mlx_closure_kwargs_get_(cls)(
             mlx_vector_array_get_(input_0),
             mlx_map_string_to_array_get_(input_1)));
@@ -295,18 +295,16 @@ extern "C" int mlx_closure_value_and_grad_free(mlx_closure_value_and_grad cls) {
 extern "C" mlx_closure_value_and_grad mlx_closure_value_and_grad_new_func(
     int (*fun)(mlx_vector_array*, mlx_vector_array*, const mlx_vector_array)) {
   try {
-    auto cpp_closure = [fun](const std::vector<mlx::core::array>& cpp_input) {
-      auto input = mlx_vector_array_new_();
-      mlx_vector_array_set_(input, cpp_input);
+    auto cpp_closure = [fun](const std::vector<mlx::core::array>& cpp_input_0) {
+      auto input_0 = mlx_vector_array_new_();
+      mlx_vector_array_set_(input_0, cpp_input_0);
       auto res_0 = mlx_vector_array_new_();
       auto res_1 = mlx_vector_array_new_();
-      ;
-      auto status = fun(&res_0, &res_1, input);
-      mlx_vector_array_free(input);
+      auto status = fun(&res_0, &res_1, input_0);
+      mlx_vector_array_free(input_0);
       if (status) {
         mlx_vector_array_free(res_0);
         mlx_vector_array_free(res_1);
-        ;
         throw std::runtime_error(
             "mlx_closure_value_and_grad returned a non-zero value");
       }
@@ -314,7 +312,6 @@ extern "C" mlx_closure_value_and_grad mlx_closure_value_and_grad_new_func(
           mlx_vector_array_get_(res_0), mlx_vector_array_get_(res_1));
       mlx_vector_array_free(res_0);
       mlx_vector_array_free(res_1);
-      ;
       return cpp_res;
     };
     return mlx_closure_value_and_grad_new_(cpp_closure);
@@ -341,18 +338,16 @@ mlx_closure_value_and_grad_new_func_payload(
       cpp_payload = std::shared_ptr<void>(payload, [](void*) {});
     }
     auto cpp_closure =
-        [fun, cpp_payload](const std::vector<mlx::core::array>& cpp_input) {
-          auto input = mlx_vector_array_new_();
-          mlx_vector_array_set_(input, cpp_input);
+        [fun, cpp_payload](const std::vector<mlx::core::array>& cpp_input_0) {
+          auto input_0 = mlx_vector_array_new_();
+          mlx_vector_array_set_(input_0, cpp_input_0);
           auto res_0 = mlx_vector_array_new_();
           auto res_1 = mlx_vector_array_new_();
-          ;
-          auto status = fun(&res_0, &res_1, input, cpp_payload.get());
-          mlx_vector_array_free(input);
+          auto status = fun(&res_0, &res_1, input_0, cpp_payload.get());
+          mlx_vector_array_free(input_0);
           if (status) {
             mlx_vector_array_free(res_0);
             mlx_vector_array_free(res_1);
-            ;
             throw std::runtime_error(
                 "mlx_closure_value_and_grad returned a non-zero value");
           }
@@ -360,7 +355,6 @@ mlx_closure_value_and_grad_new_func_payload(
               mlx_vector_array_get_(res_0), mlx_vector_array_get_(res_1));
           mlx_vector_array_free(res_0);
           mlx_vector_array_free(res_1);
-          ;
           return cpp_res;
         };
     return mlx_closure_value_and_grad_new_(cpp_closure);
@@ -374,11 +368,11 @@ extern "C" int mlx_closure_value_and_grad_apply(
     mlx_vector_array* res_0,
     mlx_vector_array* res_1,
     mlx_closure_value_and_grad cls,
-    const mlx_vector_array input) {
+    const mlx_vector_array input_0) {
   try {
     {
       auto [tpl_0, tpl_1] =
-          mlx_closure_value_and_grad_get_(cls)(mlx_vector_array_get_(input));
+          mlx_closure_value_and_grad_get_(cls)(mlx_vector_array_get_(input_0));
       mlx_vector_array_set_(*res_0, tpl_0);
       mlx_vector_array_set_(*res_1, tpl_1);
     };
@@ -437,18 +431,18 @@ extern "C" mlx_closure_custom mlx_closure_custom_new_func(
       mlx_vector_array_set_(input_1, cpp_input_1);
       auto input_2 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_2, cpp_input_2);
-      auto res = mlx_vector_array_new_();
-      auto status = fun(&res, input_0, input_1, input_2);
+      auto res_0 = mlx_vector_array_new_();
+      auto status = fun(&res_0, input_0, input_1, input_2);
       mlx_vector_array_free(input_0);
       mlx_vector_array_free(input_1);
       mlx_vector_array_free(input_2);
       if (status) {
-        mlx_vector_array_free(res);
+        mlx_vector_array_free(res_0);
         throw std::runtime_error(
             "mlx_closure_custom returned a non-zero value");
       }
-      auto cpp_res = mlx_vector_array_get_(res);
-      mlx_vector_array_free(res);
+      auto cpp_res = mlx_vector_array_get_(res_0);
+      mlx_vector_array_free(res_0);
       return cpp_res;
     };
     return mlx_closure_custom_new_(cpp_closure);
@@ -484,18 +478,18 @@ extern "C" mlx_closure_custom mlx_closure_custom_new_func_payload(
       mlx_vector_array_set_(input_1, cpp_input_1);
       auto input_2 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_2, cpp_input_2);
-      auto res = mlx_vector_array_new_();
-      auto status = fun(&res, input_0, input_1, input_2, cpp_payload.get());
+      auto res_0 = mlx_vector_array_new_();
+      auto status = fun(&res_0, input_0, input_1, input_2, cpp_payload.get());
       mlx_vector_array_free(input_0);
       mlx_vector_array_free(input_1);
       mlx_vector_array_free(input_2);
       if (status) {
-        mlx_vector_array_free(res);
+        mlx_vector_array_free(res_0);
         throw std::runtime_error(
             "mlx_closure_custom returned a non-zero value");
       }
-      auto cpp_res = mlx_vector_array_get_(res);
-      mlx_vector_array_free(res);
+      auto cpp_res = mlx_vector_array_get_(res_0);
+      mlx_vector_array_free(res_0);
       return cpp_res;
     };
     return mlx_closure_custom_new_(cpp_closure);
@@ -506,14 +500,14 @@ extern "C" mlx_closure_custom mlx_closure_custom_new_func_payload(
 }
 
 extern "C" int mlx_closure_custom_apply(
-    mlx_vector_array* res,
+    mlx_vector_array* res_0,
     mlx_closure_custom cls,
     const mlx_vector_array input_0,
     const mlx_vector_array input_1,
     const mlx_vector_array input_2) {
   try {
     mlx_vector_array_set_(
-        *res,
+        *res_0,
         mlx_closure_custom_get_(cls)(
             mlx_vector_array_get_(input_0),
             mlx_vector_array_get_(input_1),
@@ -562,7 +556,7 @@ extern "C" mlx_closure_custom_jvp mlx_closure_custom_jvp_new_func(
         const mlx_vector_array,
         const mlx_vector_array,
         const int*,
-        size_t _num)) {
+        size_t input_2_num)) {
   try {
     auto cpp_closure = [fun](
                            const std::vector<mlx::core::array>& cpp_input_0,
@@ -572,22 +566,19 @@ extern "C" mlx_closure_custom_jvp mlx_closure_custom_jvp_new_func(
       mlx_vector_array_set_(input_0, cpp_input_0);
       auto input_1 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_1, cpp_input_1);
-      const int* input_2 = nullptr;
-      size_t input_2_num = 0;
-      input_2 = cpp_input_2.data();
-      input_2_num = cpp_input_2.size();
-      auto res = mlx_vector_array_new_();
-      auto status = fun(&res, input_0, input_1, input_2, input_2_num);
+      const int* input_2 = cpp_input_2.data();
+      size_t input_2_num = cpp_input_2.size();
+      auto res_0 = mlx_vector_array_new_();
+      auto status = fun(&res_0, input_0, input_1, input_2, input_2_num);
       mlx_vector_array_free(input_0);
       mlx_vector_array_free(input_1);
-      ;
       if (status) {
-        mlx_vector_array_free(res);
+        mlx_vector_array_free(res_0);
         throw std::runtime_error(
             "mlx_closure_custom_jvp returned a non-zero value");
       }
-      auto cpp_res = mlx_vector_array_get_(res);
-      mlx_vector_array_free(res);
+      auto cpp_res = mlx_vector_array_get_(res_0);
+      mlx_vector_array_free(res_0);
       return cpp_res;
     };
     return mlx_closure_custom_jvp_new_(cpp_closure);
@@ -603,7 +594,7 @@ extern "C" mlx_closure_custom_jvp mlx_closure_custom_jvp_new_func_payload(
         const mlx_vector_array,
         const mlx_vector_array,
         const int*,
-        size_t _num,
+        size_t input_2_num,
         void*),
     void* payload,
     void (*dtor)(void*)) {
@@ -622,23 +613,20 @@ extern "C" mlx_closure_custom_jvp mlx_closure_custom_jvp_new_func_payload(
       mlx_vector_array_set_(input_0, cpp_input_0);
       auto input_1 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_1, cpp_input_1);
-      const int* input_2 = nullptr;
-      size_t input_2_num = 0;
-      input_2 = cpp_input_2.data();
-      input_2_num = cpp_input_2.size();
-      auto res = mlx_vector_array_new_();
-      auto status =
-          fun(&res, input_0, input_1, input_2, input_2_num, cpp_payload.get());
+      const int* input_2 = cpp_input_2.data();
+      size_t input_2_num = cpp_input_2.size();
+      auto res_0 = mlx_vector_array_new_();
+      auto status = fun(
+          &res_0, input_0, input_1, input_2, input_2_num, cpp_payload.get());
       mlx_vector_array_free(input_0);
       mlx_vector_array_free(input_1);
-      ;
       if (status) {
-        mlx_vector_array_free(res);
+        mlx_vector_array_free(res_0);
         throw std::runtime_error(
             "mlx_closure_custom_jvp returned a non-zero value");
       }
-      auto cpp_res = mlx_vector_array_get_(res);
-      mlx_vector_array_free(res);
+      auto cpp_res = mlx_vector_array_get_(res_0);
+      mlx_vector_array_free(res_0);
       return cpp_res;
     };
     return mlx_closure_custom_jvp_new_(cpp_closure);
@@ -649,7 +637,7 @@ extern "C" mlx_closure_custom_jvp mlx_closure_custom_jvp_new_func_payload(
 }
 
 extern "C" int mlx_closure_custom_jvp_apply(
-    mlx_vector_array* res,
+    mlx_vector_array* res_0,
     mlx_closure_custom_jvp cls,
     const mlx_vector_array input_0,
     const mlx_vector_array input_1,
@@ -657,7 +645,7 @@ extern "C" int mlx_closure_custom_jvp_apply(
     size_t input_2_num) {
   try {
     mlx_vector_array_set_(
-        *res,
+        *res_0,
         mlx_closure_custom_jvp_get_(cls)(
             mlx_vector_array_get_(input_0),
             mlx_vector_array_get_(input_1),
@@ -706,27 +694,22 @@ extern "C" mlx_closure_custom_vmap mlx_closure_custom_vmap_new_func(
         mlx_vector_int*,
         const mlx_vector_array,
         const int*,
-        size_t _num)) {
+        size_t input_1_num)) {
   try {
     auto cpp_closure = [fun](
                            const std::vector<mlx::core::array>& cpp_input_0,
                            const std::vector<int>& cpp_input_1) {
       auto input_0 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_0, cpp_input_0);
-      const int* input_1 = nullptr;
-      size_t input_1_num = 0;
-      input_1 = cpp_input_1.data();
-      input_1_num = cpp_input_1.size();
+      const int* input_1 = cpp_input_1.data();
+      size_t input_1_num = cpp_input_1.size();
       auto res_0 = mlx_vector_array_new_();
       auto res_1 = mlx_vector_int_new_();
-      ;
       auto status = fun(&res_0, &res_1, input_0, input_1, input_1_num);
       mlx_vector_array_free(input_0);
-      ;
       if (status) {
         mlx_vector_array_free(res_0);
         mlx_vector_int_free(res_1);
-        ;
         throw std::runtime_error(
             "mlx_closure_custom_vmap returned a non-zero value");
       }
@@ -734,7 +717,6 @@ extern "C" mlx_closure_custom_vmap mlx_closure_custom_vmap_new_func(
           mlx_vector_array_get_(res_0), mlx_vector_int_get_(res_1));
       mlx_vector_array_free(res_0);
       mlx_vector_int_free(res_1);
-      ;
       return cpp_res;
     };
     return mlx_closure_custom_vmap_new_(cpp_closure);
@@ -750,7 +732,7 @@ extern "C" mlx_closure_custom_vmap mlx_closure_custom_vmap_new_func_payload(
         mlx_vector_int*,
         const mlx_vector_array,
         const int*,
-        size_t _num,
+        size_t input_1_num,
         void*),
     void* payload,
     void (*dtor)(void*)) {
@@ -766,21 +748,16 @@ extern "C" mlx_closure_custom_vmap mlx_closure_custom_vmap_new_func_payload(
                            const std::vector<int>& cpp_input_1) {
       auto input_0 = mlx_vector_array_new_();
       mlx_vector_array_set_(input_0, cpp_input_0);
-      const int* input_1 = nullptr;
-      size_t input_1_num = 0;
-      input_1 = cpp_input_1.data();
-      input_1_num = cpp_input_1.size();
+      const int* input_1 = cpp_input_1.data();
+      size_t input_1_num = cpp_input_1.size();
       auto res_0 = mlx_vector_array_new_();
       auto res_1 = mlx_vector_int_new_();
-      ;
       auto status =
           fun(&res_0, &res_1, input_0, input_1, input_1_num, cpp_payload.get());
       mlx_vector_array_free(input_0);
-      ;
       if (status) {
         mlx_vector_array_free(res_0);
         mlx_vector_int_free(res_1);
-        ;
         throw std::runtime_error(
             "mlx_closure_custom_vmap returned a non-zero value");
       }
@@ -788,7 +765,6 @@ extern "C" mlx_closure_custom_vmap mlx_closure_custom_vmap_new_func_payload(
           mlx_vector_array_get_(res_0), mlx_vector_int_get_(res_1));
       mlx_vector_array_free(res_0);
       mlx_vector_int_free(res_1);
-      ;
       return cpp_res;
     };
     return mlx_closure_custom_vmap_new_(cpp_closure);

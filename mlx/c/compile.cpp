@@ -6,6 +6,7 @@
 #include "mlx/c/compile.h"
 #include "mlx/c/error.h"
 #include "mlx/c/private/mlx.h"
+#include "mlx/compile.h"
 #include "mlx/compile_impl.h"
 
 extern "C" mlx_compile_cache mlx_compile_cache_new() {

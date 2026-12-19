@@ -42,11 +42,12 @@ extern "C" mlx_vector_array mlx_vector_array_new_data(
     const mlx_array* data,
     size_t size) {
   try {
-    auto vec = mlx_vector_array_new();
+    std::vector<mlx::core::array> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
-      mlx_vector_array_get_(vec).push_back(mlx_array_get_(data[i]));
+      cpp_arrs.push_back(mlx_array_get_(data[i]));
     }
-    return vec;
+    return mlx_vector_array_new_(std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_vector_array_new_();
@@ -68,10 +69,11 @@ extern "C" int mlx_vector_array_set_data(
     size_t size) {
   try {
     std::vector<mlx::core::array> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
       cpp_arrs.push_back(mlx_array_get_(data[i]));
     }
-    mlx_vector_array_set_(*vec_, cpp_arrs);
+    mlx_vector_array_set_(*vec_, std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -174,12 +176,12 @@ extern "C" mlx_vector_vector_array mlx_vector_vector_array_new_data(
     const mlx_vector_array* data,
     size_t size) {
   try {
-    auto vec = mlx_vector_vector_array_new();
+    std::vector<std::vector<mlx::core::array>> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
-      mlx_vector_vector_array_get_(vec).push_back(
-          mlx_vector_array_get_(data[i]));
+      cpp_arrs.push_back(mlx_vector_array_get_(data[i]));
     }
-    return vec;
+    return mlx_vector_vector_array_new_(std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_vector_vector_array_new_();
@@ -202,10 +204,11 @@ extern "C" int mlx_vector_vector_array_set_data(
     size_t size) {
   try {
     std::vector<std::vector<mlx::core::array>> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
       cpp_arrs.push_back(mlx_vector_array_get_(data[i]));
     }
-    mlx_vector_vector_array_set_(*vec_, cpp_arrs);
+    mlx_vector_vector_array_set_(*vec_, std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -311,11 +314,12 @@ extern "C" int mlx_vector_int_free(mlx_vector_int vec) {
 
 extern "C" mlx_vector_int mlx_vector_int_new_data(int* data, size_t size) {
   try {
-    auto vec = mlx_vector_int_new();
+    std::vector<int> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
-      mlx_vector_int_get_(vec).push_back(data[i]);
+      cpp_arrs.push_back(data[i]);
     }
-    return vec;
+    return mlx_vector_int_new_(std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_vector_int_new_();
@@ -335,10 +339,11 @@ extern "C" int
 mlx_vector_int_set_data(mlx_vector_int* vec_, int* data, size_t size) {
   try {
     std::vector<int> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
       cpp_arrs.push_back(data[i]);
     }
-    mlx_vector_int_set_(*vec_, cpp_arrs);
+    mlx_vector_int_set_(*vec_, std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -434,11 +439,12 @@ extern "C" mlx_vector_string mlx_vector_string_new_data(
     const char** data,
     size_t size) {
   try {
-    auto vec = mlx_vector_string_new();
+    std::vector<std::string> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
-      mlx_vector_string_get_(vec).push_back(data[i]);
+      cpp_arrs.push_back(data[i]);
     }
-    return vec;
+    return mlx_vector_string_new_(std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_vector_string_new_();
@@ -460,10 +466,11 @@ extern "C" int mlx_vector_string_set_data(
     size_t size) {
   try {
     std::vector<std::string> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
       cpp_arrs.push_back(data[i]);
     }
-    mlx_vector_string_set_(*vec_, cpp_arrs);
+    mlx_vector_string_set_(*vec_, std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -565,11 +572,12 @@ extern "C" mlx_vector_stream mlx_vector_stream_new_data(
     const mlx_stream* data,
     size_t size) {
   try {
-    auto vec = mlx_vector_stream_new();
+    std::vector<mlx::core::Stream> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
-      mlx_vector_stream_get_(vec).push_back(mlx_stream_get_(data[i]));
+      cpp_arrs.push_back(mlx_stream_get_(data[i]));
     }
-    return vec;
+    return mlx_vector_stream_new_(std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_vector_stream_new_();
@@ -591,10 +599,11 @@ extern "C" int mlx_vector_stream_set_data(
     size_t size) {
   try {
     std::vector<mlx::core::Stream> cpp_arrs;
+    cpp_arrs.reserve(size);
     for (size_t i = 0; i < size; i++) {
       cpp_arrs.push_back(mlx_stream_get_(data[i]));
     }
-    mlx_vector_stream_set_(*vec_, cpp_arrs);
+    mlx_vector_stream_set_(*vec_, std::move(cpp_arrs));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;

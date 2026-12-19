@@ -28,6 +28,9 @@ extern "C" {
  */
 /**@{*/
 
+/**
+ * Generate binary variables with probability to be true equal to p
+ */
 int mlx_random_bernoulli(
     mlx_array* res,
     const mlx_array p,
@@ -35,6 +38,9 @@ int mlx_random_bernoulli(
     size_t shape_num,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Generate an array with type uint32 filled with random bits.
+ */
 int mlx_random_bits(
     mlx_array* res,
     const int* shape,
@@ -70,7 +76,13 @@ int mlx_random_gumbel(
     mlx_dtype dtype,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Get a PRNG key from a seed.
+ */
 int mlx_random_key(mlx_array* res, uint64_t seed);
+/**
+ * Generate samples from the laplace distribution.
+ */
 int mlx_random_laplace(
     mlx_array* res,
     const int* shape,
@@ -80,6 +92,9 @@ int mlx_random_laplace(
     float scale,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Generate samples from a multivariate normal distribution. *
+ */
 int mlx_random_multivariate_normal(
     mlx_array* res,
     const mlx_array mean,
@@ -89,6 +104,9 @@ int mlx_random_multivariate_normal(
     mlx_dtype dtype,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Generate samples from the standard normal distribution.
+ */
 int mlx_random_normal_broadcast(
     mlx_array* res,
     const int* shape,
@@ -118,6 +136,9 @@ int mlx_random_permutation_arange(
     int x,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Generate integer samples uniformly at random
+ */
 int mlx_random_randint(
     mlx_array* res,
     const mlx_array low,
@@ -127,12 +148,21 @@ int mlx_random_randint(
     mlx_dtype dtype,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Seed the default PRNG key.
+ */
 int mlx_random_seed(uint64_t seed);
+/**
+ * Split the rng key into `num` keys.
+ */
 int mlx_random_split_num(
     mlx_array* res,
     const mlx_array key,
     int num,
     const mlx_stream s);
+/**
+ * Split the rng key into a pair of keys.
+ */
 int mlx_random_split(
     mlx_array* res_0,
     mlx_array* res_1,
@@ -147,6 +177,9 @@ int mlx_random_truncated_normal(
     mlx_dtype dtype,
     const mlx_array key /* may be null */,
     const mlx_stream s);
+/**
+ * Generate uniform random numbers between low and high.
+ */
 int mlx_random_uniform(
     mlx_array* res,
     const mlx_array low,

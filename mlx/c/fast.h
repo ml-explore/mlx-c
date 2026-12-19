@@ -28,11 +28,17 @@ extern "C" {
  */
 /**@{*/
 
+/**
+ * Fused cross entropy with class indices as targets.
+ */
 int mlx_fast_cross_entropy(
     mlx_array* res,
     const mlx_array logits,
     const mlx_array targets,
     const mlx_stream s);
+/**
+ * Creates a callable for a custom CUDA kernel.
+ */
 
 typedef struct mlx_fast_cuda_kernel_config_ {
   void* ctx;
@@ -96,6 +102,9 @@ int mlx_fast_cuda_kernel_apply(
     const mlx_fast_cuda_kernel_config config,
     const mlx_stream stream);
 
+/**
+ * Updates recurrent state with the gated delta rule.
+ */
 int mlx_fast_gated_delta_update(
     mlx_vector_array* res,
     const mlx_array queries,
@@ -106,6 +115,9 @@ int mlx_fast_gated_delta_update(
     const mlx_array initial_state /* may be null */,
     const mlx_array mask /* may be null */,
     const mlx_stream s);
+/**
+ * Fused layer normalization.
+ */
 int mlx_fast_layer_norm(
     mlx_array* res,
     const mlx_array x,
@@ -113,6 +125,9 @@ int mlx_fast_layer_norm(
     const mlx_array bias /* may be null */,
     float eps,
     const mlx_stream s);
+/**
+ * Creates a callable for a custom Metal kernel.
+ */
 
 typedef struct mlx_fast_metal_kernel_config_ {
   void* ctx;
@@ -176,12 +191,18 @@ int mlx_fast_metal_kernel_apply(
     const mlx_fast_metal_kernel_config config,
     const mlx_stream stream);
 
+/**
+ * Fused root-mean-square normalization.
+ */
 int mlx_fast_rms_norm(
     mlx_array* res,
     const mlx_array x,
     const mlx_array weight /* may be null */,
     float eps,
     const mlx_stream s);
+/**
+ * Applies rotary position embeddings with a scalar offset.
+ */
 int mlx_fast_rope(
     mlx_array* res,
     const mlx_array x,
@@ -192,6 +213,9 @@ int mlx_fast_rope(
     int offset,
     const mlx_array freqs /* may be null */,
     const mlx_stream s);
+/**
+ * Applies rotary position embeddings with per-token offsets.
+ */
 int mlx_fast_rope_dynamic(
     mlx_array* res,
     const mlx_array x,
@@ -202,6 +226,9 @@ int mlx_fast_rope_dynamic(
     const mlx_array offset,
     const mlx_array freqs /* may be null */,
     const mlx_stream s);
+/**
+ * Computes: O = softmax(Q @ K.T) @ V *
+ */
 int mlx_fast_scaled_dot_product_attention(
     mlx_array* res,
     const mlx_array queries,
