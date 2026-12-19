@@ -104,40 +104,53 @@ else()
   set(MLXC_MLX_INCLUDE ${mlx_SOURCE_DIR})
 endif()
 
-# The generator runs on the system Python — it carries no environment
-# of its own. extract needs cxxheaderparser; checked here so the
-# failure names the fix instead of dying mid-target.
+# Optional regeneration target: ordinary builds never need Python,
+# cxxheaderparser, or clang-format. Missing tools only fail if someone
+# explicitly builds the `regen_c` target.
+set(_mlxc_regen_missing "")
 find_program(MLXC_PYTHON3 python3)
 if(NOT MLXC_PYTHON3)
-  message(FATAL_ERROR "regen_c needs python3 on PATH")
+  set(_mlxc_regen_missing "regen_c needs python3 on PATH")
+else()
+  execute_process(
+    COMMAND ${MLXC_PYTHON3} -c "import cxxheaderparser"
+    RESULT_VARIABLE _mlxc_import_ok
+    OUTPUT_QUIET
+    ERROR_QUIET)
+  if(NOT _mlxc_import_ok EQUAL 0)
+    set(_mlxc_regen_missing
+        "regen_c needs cxxheaderparser in ${MLXC_PYTHON3} (python3 -m pip install -e mlxbind)")
+  endif()
 endif()
-execute_process(
-  COMMAND ${MLXC_PYTHON3} -c "import cxxheaderparser"
-  RESULT_VARIABLE _mlxc_import_ok
-  OUTPUT_QUIET
-  ERROR_QUIET)
-if(NOT _mlxc_import_ok EQUAL 0)
-  message(
-    FATAL_ERROR
-      "regen_c needs cxxheaderparser in the Python it finds "
-      "(python3 -m pip install -e mlxbind)")
-endif()
-find_program(
-  MLXC_CLANG_FORMAT clang-format
-  HINTS /Library/Developer/CommandLineTools/usr/bin)
-if(NOT MLXC_CLANG_FORMAT)
-  message(FATAL_ERROR "regen_c needs clang-format to format generated C files")
+if(NOT _mlxc_regen_missing)
+  find_program(
+    MLXC_CLANG_FORMAT clang-format
+    HINTS /Library/Developer/CommandLineTools/usr/bin)
+  if(NOT MLXC_CLANG_FORMAT)
+    set(_mlxc_regen_missing
+        "regen_c needs clang-format to format generated C files")
+  endif()
 endif()
 
-add_custom_target(
-  regen_c
-  COMMAND ${MLXC_PYTHON3} -m mlxbind extract --mlx-include
-          ${MLXC_MLX_INCLUDE}
-  COMMAND ${MLXC_PYTHON3} -m mlxbind emit c --install
-          ${CMAKE_CURRENT_LIST_DIR}/mlx/c
-  WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
-  COMMENT "Regenerating mlx/c from MLX headers (review with: git diff mlx/c)"
-  VERBATIM)
+if(_mlxc_regen_missing)
+  set(_mlxc_regen_err "${CMAKE_CURRENT_BINARY_DIR}/regen_c_missing.cmake")
+  file(WRITE "${_mlxc_regen_err}"
+       "message(FATAL_ERROR \"${_mlxc_regen_missing}\")\n")
+  add_custom_target(
+    regen_c
+    COMMAND ${CMAKE_COMMAND} -P "${_mlxc_regen_err}"
+    VERBATIM)
+else()
+  add_custom_target(
+    regen_c
+    COMMAND ${MLXC_PYTHON3} -m mlxbind extract --mlx-include
+            ${MLXC_MLX_INCLUDE}
+    COMMAND ${MLXC_PYTHON3} -m mlxbind emit c --install
+            ${CMAKE_CURRENT_LIST_DIR}/mlx/c
+    WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
+    COMMENT "Regenerating mlx/c from MLX headers (review with: git diff mlx/c)"
+    VERBATIM)
+endif()
 
 # ----------------------------- Installation -----------------------------
 include(GNUInstallDirs)
