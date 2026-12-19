@@ -2991,6 +2991,7 @@ extern "C" int mlx_quantized_matmul(
             (bits.has_value ? std::make_optional<int>(bits.value)
                             : std::nullopt),
             std::string(mode),
+            std::nullopt,
             mlx_stream_get_(s)));
   } catch (std::exception& e) {
     mlx_error(e.what());
