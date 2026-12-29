@@ -51,6 +51,7 @@ bindings to MLX.
    transforms
    distributed_ops
    compile
+   config
    fast
    metal
    export
